@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE SYSTEM 2027 — Interface Holográfica de Evolução</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Rajdhani, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            abyss: '#05080F',
+            panel: 'rgba(10, 18, 32, 0.80)',
+            sysblue: '#4D8DF7',
+            cyberglow: '#00E5FF',
+            penalty: '#FF3B5C',
+            gold: '#FFD166',
+            emerald: '#10B981',
+          },
+          fontFamily: {
+            display: ['Rajdhani', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-abyss: #05080F;
+      --border-glow: #00E5FF;
+      --sys-blue: #4D8DF7;
+      --penalty: #FF3B5C;
+      --gold: #FFD166;
+      --emerald: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-abyss);
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animated subtle grid & scanlines */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(77, 141, 247, 0.14), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(0, 229, 255, 0.09), transparent 45%),
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14),
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+    }
+
+    /* Holographic Glassmorphic Panel with HUD corner brackets */
+    .hud-panel {
+      position: relative;
+      background: rgba(10, 18, 32, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow:
+        0 0 24px rgba(0, 229, 255, 0.08),
+        inset 0 0 20px rgba(77, 141, 247, 0.06);
+      border-radius: 10px;
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #00E5FF;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .hud-panel::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: 10px;
+    }
+    .hud-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: 10px;
+    }
+
+    .hud-panel-penalty {
+      border-color: rgba(255, 59, 92, 0.65);
+      box-shadow: 0 0 28px rgba(255, 59, 92, 0.18), inset 0 0 24px rgba(255, 59, 92, 0.08);
+    }
+    .hud-panel-penalty::before,
+    .hud-panel-penalty::after {
+      border-color: #FF3B5C;
+    }
+
+    .hud-panel-gold {
+      border-color: rgba(255, 209, 102, 0.65);
+      box-shadow: 0 0 32px rgba(255, 209, 102, 0.18), inset 0 0 20px rgba(255, 209, 102, 0.06);
+    }
+    .hud-panel-gold::before,
+    .hud-panel-gold::after {
+      border-color: #FFD166;
+    }
+
+    /* Typography helpers */
+    .font-display-hud {
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Glow buttons */
+    .btn-system {
+      background: linear-gradient(135deg, rgba(77, 141, 247, 0.25), rgba(0, 229, 255, 0.18));
+      border: 1px solid #00E5FF;
+      color: #F8FAFC;
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-system:hover {
+      background: linear-gradient(135deg, rgba(77, 141, 247, 0.45), rgba(0, 229, 255, 0.35));
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.28), rgba(245, 158, 11, 0.2));
+      border: 1px solid #FFD166;
+      color: #FFF8E1;
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Holographic materialize animation */
+    @keyframes materialize {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+      }
+    }
+    .animate-materialize {
+      animation: materialize 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05080F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.35);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="selection:bg-cyberglow/30 selection:text-white">
+  <div class="cyber-bg"></div>
+  <div class="scanlines"></div>
+
+  <!-- Top HUD Header -->
+  <header id="hud-header" class="sticky top-0 z-30 border-b border-cyberglow/20 bg-abyss/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-cyberglow bg-cyberglow/10 font-display text-lg font-bold text-cyberglow shadow-[0_0_12px_rgba(0,229,255,0.3)]">
+          S
+        </div>
+        <div>
+          <div class="font-display-hud text-lg font-bold leading-none text-white">
+            THE SYSTEM <span class="text-cyberglow">2027</span>
+          </div>
+          <div class="font-mono text-[10px] tracking-widest text-slate-400">
+            INTERFACE HOLOGRÁFICA • MODO REALIDADE
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio & Calibration Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-voice" class="flex items-center gap-1.5 rounded-lg border border-slate-600/70 bg-slate-900/70 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyberglow" title="Ativar/Desativar Voz do Sistema">
+          <span id="voice-dot" class="h-2 w-2 rounded-full bg-emerald"></span>
+          <span>VOZ</span>
+        </button>
+        <button id="btn-toggle-sfx" class="flex items-center gap-1.5 rounded-lg border border-slate-600/70 bg-slate-900/70 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyberglow" title="Ativar/Desativar Efeitos Sonoros">
+          <span id="sfx-dot" class="h-2 w-2 rounded-full bg-emerald"></span>
+          <span>SFX</span>
+        </button>
+        <button id="btn-test-voice" class="rounded-lg border border-sysblue/60 bg-sysblue/15 px-3 py-1.5 font-mono text-xs text-cyberglow transition hover:bg-sysblue/30">
+          Testar Voz
+        </button>
+        <button id="btn-edit-plan" class="btn-system rounded-lg px-3 py-1.5 text-xs">
+          Editar Plano 2027
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Penalty Alert Banner (Hidden by default) -->
+  <div id="penalty-banner" class="mx-auto mt-4 hidden max-w-7xl px-4">
+    <div class="hud-panel hud-panel-penalty flex flex-col items-start justify-between gap-4 p-4 sm:flex-row sm:items-center">
+      <div>
+        <div class="flex items-center gap-2 font-display-hud text-lg font-bold text-penalty">
+          <span class="inline-block h-2.5 w-2.5 animate-ping rounded-full bg-penalty"></span>
+          ALERTA: ZONA DE PENALIDADE ATIVA
+        </div>
+        <p id="penalty-text" class="mt-1 text-sm text-slate-200">
+          Seu multiplicador de sequência está em risco. Complete uma micro-missão de recuperação para restaurar sua honra.
+        </p>
+      </div>
+      <button id="btn-recover-penalty" class="rounded-lg border border-penalty bg-penalty/20 px-4 py-2 font-display-hud text-sm font-bold text-white transition hover:bg-penalty/40">
+        Recuperar Sequência (+20 XP)
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <main id="main-dashboard" class="mx-auto hidden max-w-7xl px-4 py-6">
+    <!-- Navigation Tabs -->
+    <nav class="mb-6 flex flex-wrap gap-2 border-b border-cyberglow/20 pb-3">
+      <button data-tab="overview" class="tab-btn rounded-lg border border-cyberglow bg-cyberglow/20 px-4 py-2 font-display-hud text-sm font-bold text-white transition">
+        Status & Missões
+      </button>
+      <button data-tab="timer" class="tab-btn rounded-lg border border-slate-700 bg-slate-900/60 px-4 py-2 font-display-hud text-sm font-bold text-slate-300 transition hover:border-cyberglow/60">
+        Timer de Foco
+      </button>
+      <button data-tab="shop" class="tab-btn rounded-lg border border-slate-700 bg-slate-900/60 px-4 py-2 font-display-hud text-sm font-bold text-slate-300 transition hover:border-cyberglow/60">
+        Loja de Recompensas
+      </button>
+      <button data-tab="log" class="tab-btn rounded-lg border border-slate-700 bg-slate-900/60 px-4 py-2 font-display-hud text-sm font-bold text-slate-300 transition hover:border-cyberglow/60">
+        Histórico & Títulos
+      </button>
+    </nav>
+
+    <!-- TAB 1: Overview (Status Window + Daily Quests) -->
+    <section id="tab-overview" class="tab-section grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left: Status Window -->
+      <div class="space-y-6 lg:col-span-5">
+        <div class="hud-panel animate-materialize p-5">
+          <div class="flex items-start justify-between gap-4 border-b border-cyberglow/20 pb-4">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-widest text-cyberglow">
+                Janela de Status
+              </div>
+              <h1 id="status-name" class="font-display-hud mt-1 text-3xl font-bold text-white">
+                Jogador
+              </h1>
+              <div id="status-title" class="mt-0.5 inline-block rounded border border-sysblue/40 bg-sysblue/15 px-2.5 py-0.5 font-mono text-xs text-sysblue">
+                Despertar Inicial
+              </div>
+            </div>
+            <div class="flex flex-col items-end">
+              <div class="font-mono text-[10px] text-slate-400">RANK ATUAL</div>
+              <div id="status-rank" class="font-display-hud text-5xl font-bold leading-none text-gold drop-shadow-[0_0_12px_rgba(255,209,102,0.5)]">
+                E
+              </div>
+            </div>
+          </div>
+
+          <!-- 2027 Main Goal -->
+          <div class="mt-4 rounded-lg border border-cyberglow/20 bg-slate-950/60 p-3">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-cyberglow">
+              Meta Suprema de 2027
+            </div>
+            <p id="status-goal" class="mt-1 text-sm font-medium text-slate-100">
+              —
+            </p>
+          </div>
+
+          <!-- Level & XP Bar -->
+          <div class="mt-5">
+            <div class="mb-1.5 flex items-baseline justify-between">
+              <div class="font-display-hud text-lg font-bold text-white">
+                Nível <span id="status-level" class="font-mono text-cyberglow tabular-nums">1</span>
+              </div>
+              <div class="font-mono text-xs text-slate-300 tabular-nums">
+                <span id="status-xp">0</span> / <span id="status-xp-next">100</span> XP
+              </div>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full border border-cyberglow/30 bg-slate-950">
+              <div id="status-xp-bar" class="h-full bg-gradient-to-r from-sysblue via-cyberglow to-emerald transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Gold, Streak, Rigor -->
+          <div class="mt-5 grid grid-cols-3 gap-3">
+            <div class="rounded-lg border border-gold/30 bg-gold/10 p-3 text-center">
+              <div class="font-mono text-[10px] text-gold/90">OURO</div>
+              <div id="status-gold" class="font-mono text-xl font-bold text-gold tabular-nums">0</div>
+            </div>
+            <div class="rounded-lg border border-emerald/30 bg-emerald/10 p-3 text-center">
+              <div class="font-mono text-[10px] text-emerald/90">SEQUÊNCIA</div>
+              <div id="status-streak" class="font-mono text-xl font-bold text-emerald tabular-nums">0d</div>
+            </div>
+            <div class="rounded-lg border border-sysblue/30 bg-sysblue/10 p-3 text-center">
+              <div class="font-mono text-[10px] text-sysblue/90">RIGOR</div>
+              <div id="status-rigor" class="font-display-hud text-base font-bold text-white">MOD</div>
+            </div>
+          </div>
+
+          <!-- SVG Radar Chart -->
+          <div class="mt-6">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-cyberglow">Atributos Reais</span>
+              <span class="font-mono text-[10px] text-slate-400">INT • STR • AGI • PER • WIS</span>
+            </div>
+            <div class="flex justify-center">
+              <svg id="radar-chart" viewBox="0 0 260 240" class="h-56 w-full max-w-[260px]"></svg>
+            </div>
+            <div id="attr-pills" class="mt-3 grid grid-cols-5 gap-1.5 text-center font-mono text-xs tabular-nums"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Daily Quests -->
+      <div class="space-y-6 lg:col-span-7">
+        <div class="hud-panel animate-materialize p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyberglow/20 pb-4">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-widest text-cyberglow">
+                Missões Diárias Calibradas
+              </div>
+              <h2 class="font-display-hud text-2xl font-bold text-white">
+                Protocolo do Dia
+              </h2>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-toggle-penalty-demo" class="rounded-lg border border-penalty/50 bg-penalty/10 px-3 py-1.5 font-mono text-[11px] text-penalty transition hover:bg-penalty/25">
+                Simular Penalidade
+              </button>
+              <button id="btn-reset-quests" class="rounded-lg border border-slate-600 bg-slate-900/70 px-3 py-1.5 font-mono text-[11px] text-slate-300 transition hover:border-cyberglow">
+                Resetar Dia
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress summary -->
+          <div class="mt-4 flex items-center justify-between font-mono text-xs text-slate-300">
+            <span>Progresso Diário</span>
+            <span id="quests-progress-text" class="tabular-nums text-cyberglow">0 / 0 concluídas</span>
+          </div>
+          <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-950">
+            <div id="quests-progress-bar" class="h-full bg-cyberglow transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Quest List -->
+          <div id="daily-quests-list" class="mt-5 space-y-3"></div>
+
+          <!-- Add Custom Quest -->
+          <form id="form-add-quest" class="mt-6 grid grid-cols-1 gap-2 border-t border-cyberglow/15 pt-4 sm:grid-cols-12">
+            <input id="new-quest-title" type="text" required placeholder="Nova missão diária (ex: Ler 15 páginas de arquitetura)" class="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyberglow focus:outline-none sm:col-span-6" />
+            <select id="new-quest-cat" class="rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-2 font-mono text-xs text-white focus:border-cyberglow focus:outline-none sm:col-span-2">
+              <option value="INT">INT</option>
+              <option value="STR">STR</option>
+              <option value="AGI">AGI</option>
+              <option value="PER">PER</option>
+              <option value="WIS">WIS</option>
+            </select>
+            <input id="new-quest-mins" type="number" min="5" max="240" value="25" class="rounded-lg border border-slate-700 bg-slate-950/80 px-2 py-2 font-mono text-xs text-white focus:border-cyberglow focus:outline-none sm:col-span-2" title="Minutos" />
+            <button type="submit" class="btn-system rounded-lg px-3 py-2 text-xs sm:col-span-2">
+              + Adicionar
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Focus Timer -->
+    <section id="tab-timer" class="tab-section hidden">
+      <div class="mx-auto max-w-2xl">
+        <div class="hud-panel animate-materialize p-6 text-center">
+          <div class="font-mono text-xs uppercase tracking-widest text-cyberglow">
+            Masmorra de Foco Profundo
+          </div>
+          <h2 class="font-display-hud mt-1 text-3xl font-bold text-white">
+            Timer de Missão
+          </h2>
+
+          <div class="mt-6 grid grid-cols-1 gap-4 text-left sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block font-mono text-xs text-slate-400">ATRIBUTO ALVO</label>
+              <select id="timer-category" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-cyberglow focus:outline-none">
+                <option value="INT">INT — Programação, Estudos & Técnica</option>
+                <option value="STR">STR — Saúde, Treino & Energia</option>
+                <option value="AGI">AGI — Execução, Sprints & Produtividade</option>
+                <option value="PER">PER — Design, Criatividade & Estratégia</option>
+                <option value="WIS">WIS — Consistência, Finanças & Idiomas</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block font-mono text-xs text-slate-400">DURAÇÃO</label>
+              <select id="timer-duration" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 font-mono text-sm text-white focus:border-cyberglow focus:outline-none">
+                <option value="5">5 seg (Teste Rápido Demo)</option>
+                <option value="900">15 min</option>
+                <option value="1500" selected>25 min (Pomodoro)</option>
+                <option value="1800">30 min</option>
+                <option value="2700">45 min</option>
+                <option value="3600">60 min (Deep Work)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 text-left">
+            <label class="mb-1 block font-mono text-xs text-slate-400">TÓPICO ESPECÍFICO DA SESSÃO</label>
+            <input id="timer-topic" type="text" placeholder="Ex: JavaScript Closures, Treino de Força, Inglês Conversação..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyberglow focus:outline-none" />
+          </div>
+
+          <!-- Display -->
+          <div class="my-8 flex flex-col items-center justify-center">
+            <div id="timer-display" class="font-mono text-7xl font-bold tracking-wider text-cyberglow drop-shadow-[0_0_20px_rgba(0,229,255,0.45)] tabular-nums sm:text-8xl">
+              25:00
+            </div>
+            <div id="timer-status" class="mt-2 font-mono text-xs uppercase tracking-widest text-slate-400">
+              Aguardando Inicialização
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="btn-timer-start" class="btn-system rounded-lg px-6 py-3 text-sm">
+              Iniciar Sessão
+            </button>
+            <button id="btn-timer-pause" class="rounded-lg border border-slate-600 bg-slate-900 px-6 py-3 font-display-hud text-sm font-bold text-slate-200 transition hover:border-cyberglow" disabled>
+              Pausar
+            </button>
+            <button id="btn-timer-complete" class="btn-gold rounded-lg px-6 py-3 text-sm">
+              Concluir Agora
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Reward Shop -->
+    <section id="tab-shop" class="tab-section hidden">
+      <div class="hud-panel animate-materialize p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cyberglow/20 pb-4">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-gold">
+              Mercado Dimensional
+            </div>
+            <h2 class="font-display-hud text-2xl font-bold text-white">
+              Loja de Recompensas Reais
+            </h2>
+          </div>
+          <div class="rounded-lg border border-gold/40 bg-gold/10 px-4 py-2 font-mono text-sm font-bold text-gold tabular-nums">
+            Saldo: <span id="shop-gold-balance">0</span> Ouro
+          </div>
+        </div>
+
+        <div id="shop-items-grid" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+        <!-- Add custom reward -->
+        <form id="form-add-reward" class="mt-6 grid grid-cols-1 gap-2 border-t border-cyberglow/15 pt-4 sm:grid-cols-12">
+          <input id="new-reward-name" type="text" required placeholder="Nova recompensa real (ex: Pedir açaí no domingo)" class="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-gold focus:outline-none sm:col-span-6" />
+          <input id="new-reward-desc" type="text" placeholder="Descrição curta" class="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-gold focus:outline-none sm:col-span-3" />
+          <input id="new-reward-cost" type="number" min="10" max="10000" value="120" class="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 font-mono text-xs text-white focus:border-gold focus:outline-none sm:col-span-1" title="Custo em Ouro" />
+          <button type="submit" class="btn-gold rounded-lg px-3 py-2 text-xs sm:col-span-2">
+            + Criar Item
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: History & Titles -->
+    <section id="tab-log" class="tab-section hidden space-y-6">
+      <div class="hud-panel animate-materialize p-6">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-cyberglow">
+          Conquistas & Honrarias
+        </div>
+        <h2 class="font-display-hud text-2xl font-bold text-white">
+          Títulos Desbloqueáveis
+        </h2>
+        <div id="titles-grid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+
+      <div class="hud-panel animate-materialize p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-cyberglow">
+              Registro de Batalha
+            </div>
+            <h2 class="font-display-hud text-2xl font-bold text-white">
+              Histórico de Sessões
+            </h2>
+          </div>
+          <select id="log-filter" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs text-white focus:border-cyberglow focus:outline-none">
+            <option value="ALL">Todos os Atributos</option>
+            <option value="INT">INT</option>
+            <option value="STR">STR</option>
+            <option value="AGI">AGI</option>
+            <option value="PER">PER</option>
+            <option value="WIS">WIS</option>
+          </select>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-cyberglow/20 font-mono text-xs uppercase text-slate-400">
+                <th class="pb-2 pr-4">Data / Hora</th>
+                <th class="pb-2 pr-4">Atributo</th>
+                <th class="pb-2 pr-4">Missão / Tópico</th>
+                <th class="pb-2 pr-4">Tempo</th>
+                <th class="pb-2 text-right">Recompensa</th>
+              </tr>
+            </thead>
+            <tbody id="session-log-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ONBOARDING MODAL: DESPERTAR 2027 -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-abyss/95 p-4 backdrop-blur-lg">
+    <div class="hud-panel animate-materialize w-full max-w-2xl p-6 sm:p-8">
+      <div class="flex items-center justify-between border-b border-cyberglow/20 pb-4">
+        <div>
+          <div class="font-mono text-xs tracking-widest text-cyberglow">
+            CALIBRAÇÃO DE JOGADOR
+          </div>
+          <h2 class="font-display-hud text-3xl font-bold text-white">
+            DESPERTAR 2027
+          </h2>
+        </div>
+        <div class="font-mono text-xs text-slate-400">
+          PASSO <span id="ob-step-num" class="text-cyberglow">1</span> / 3
+        </div>
+      </div>
+
+      <form id="onboarding-form" class="mt-6 space-y-5">
+        <!-- Step 1 -->
+        <div id="ob-step-1" class="space-y-4">
+          <div>
+            <label class="mb-1.5 block font-mono text-xs uppercase text-slate-300">Nome do Jogador</label>
+            <input id="ob-name" type="text" required placeholder="Ex: Sung Jin-Woo, Lucas, Ana..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white placeholder-slate-500 focus:border-cyberglow focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1.5 block font-mono text-xs uppercase text-slate-300">Título Inicial</label>
+            <input id="ob-title" type="text" required value="Desenvolvedor em Construção" placeholder="Ex: Arquiteto de Hábitos, Estudante S-Rank" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white placeholder-slate-500 focus:border-cyberglow focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-step-2" class="hidden space-y-4">
+          <div>
+            <label class="mb-2 block font-mono text-xs uppercase text-slate-300">
+              Qual é o seu Foco Principal para 2027? (Selecione 1 ou mais)
+            </label>
+            <div id="ob-focus-pills" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div>
+            <label class="mb-1.5 block font-mono text-xs uppercase text-slate-300">
+              Qual é a sua maior meta concreta para 2027?
+            </label>
+            <input id="ob-goal" type="text" required placeholder="Ex: Conquistar vaga dev sênior, perder 10kg e falar inglês fluente" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white placeholder-slate-500 focus:border-cyberglow focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-step-3" class="hidden space-y-5">
+          <div>
+            <label class="mb-2 block font-mono text-xs uppercase text-slate-300">
+              Tempo disponível por dia para Missões
+            </label>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <button type="button" data-time="30" class="ob-time-btn rounded-lg border border-slate-700 bg-slate-950 py-3 font-mono text-sm text-slate-300 transition">30 min</button>
+              <button type="button" data-time="60" class="ob-time-btn rounded-lg border border-cyberglow bg-cyberglow/20 py-3 font-mono text-sm font-bold text-white transition">60 min</button>
+              <button type="button" data-time="90" class="ob-time-btn rounded-lg border border-slate-700 bg-slate-950 py-3 font-mono text-sm text-slate-300 transition">90 min</button>
+              <button type="button" data-time="120" class="ob-time-btn rounded-lg border border-slate-700 bg-slate-950 py-3 font-mono text-sm text-slate-300 transition">120+ min</button>
+            </div>
+          </div>
+          <div>
+            <label class="mb-2 block font-mono text-xs uppercase text-slate-300">
+              Rigor da Zona de Penalidade
+            </label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button type="button" data-rigor="Moderado" class="ob-rigor-btn rounded-lg border border-cyberglow bg-cyberglow/20 p-3 text-left transition">
+                <div class="font-display-hud text-base font-bold text-white">Moderado</div>
+                <div class="text-xs text-slate-300">Micro-tarefa de recuperação para salvar sua sequência.</div>
+              </button>
+              <button type="button" data-rigor="Hardcore" class="ob-rigor-btn rounded-lg border border-slate-700 bg-slate-950 p-3 text-left transition">
+                <div class="font-display-hud text-base font-bold text-penalty">Hardcore</div>
+                <div class="text-xs text-slate-400">Penalidade severa no XP se falhar no protocolo diário.</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="flex items-center justify-between pt-3">
+          <button id="ob-btn-prev" type="button" class="invisible rounded-lg border border-slate-700 px-4 py-2 font-display-hud text-sm text-slate-300 hover:border-cyberglow">
+            Voltar
+          </button>
+          <div class="flex gap-2">
+            <button id="ob-btn-cancel" type="button" class="hidden rounded-lg border border-slate-700 px-4 py-2 font-display-hud text-sm text-slate-300 hover:border-slate-500">
+              Cancelar
+            </button>
+            <button id="ob-btn-next" type="button" class="btn-system rounded-lg px-6 py-2.5 text-sm">
+              Próximo
+            </button>
+            <button id="ob-btn-submit" type="submit" class="btn-gold hidden rounded-lg px-6 py-2.5 text-sm">
+              Inicializar Sistema
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REAL-WORLD REWARD & INSIGHT MODAL -->
+  <div id="reward-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-abyss/85 p-4 backdrop-blur-md">
+    <div class="hud-panel hud-panel-gold animate-materialize w-full max-w-xl p-6">
+      <div class="flex items-start justify-between border-b border-gold/30 pb-3">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-gold">
+            ★ Missão Concluída • Análise de Evolução
+          </div>
+          <h3 id="rw-title" class="font-display-hud mt-1 text-2xl font-bold text-white">
+            Conhecimento Adquirido
+          </h3>
+        </div>
+        <button id="rw-close-x" class="rounded p-1 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Concrete Mastery Summary -->
+      <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-lg border border-cyberglow/30 bg-cyberglow/10 p-2.5">
+          <div class="font-mono text-[10px] text-cyberglow">XP GANHO</div>
+          <div id="rw-xp" class="font-mono text-xl font-bold text-white">+0</div>
+        </div>
+        <div class="rounded-lg border border-sysblue/30 bg-sysblue/10 p-2.5">
+          <div class="font-mono text-[10px] text-sysblue">ATRIBUTO</div>
+          <div id="rw-attr" class="font-mono text-xl font-bold text-white">+1 INT</div>
+        </div>
+        <div class="rounded-lg border border-gold/30 bg-gold/10 p-2.5">
+          <div class="font-mono text-[10px] text-gold">OURO</div>
+          <div id="rw-gold" class="font-mono text-xl font-bold text-gold">+0</div>
+        </div>
+      </div>
+
+      <!-- Real-World Applicability -->
+      <div class="mt-4 rounded-lg border border-emerald/30 bg-emerald/10 p-4">
+        <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald">
+          Aplicabilidade Real • O que você pode fazer com isso agora
+        </div>
+        <p id="rw-applicability" class="mt-1.5 text-sm leading-relaxed text-slate-100"></p>
+      </div>
+
+      <!-- Comparative Percentile -->
+      <div class="mt-3 rounded-lg border border-sysblue/30 bg-slate-950/70 p-4">
+        <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-sysblue">
+          <span>Vantagem Competitiva</span>
+          <span id="rw-percentile-badge" class="rounded bg-sysblue/20 px-2 py-0.5 text-cyberglow">TOP 22%</span>
+        </div>
+        <p id="rw-percentile-text" class="mt-1.5 text-sm text-slate-200"></p>
+      </div>
+
+      <!-- Next Step -->
+      <div class="mt-4 flex flex-col items-stretch justify-between gap-3 border-t border-gold/20 pt-4 sm:flex-row sm:items-center">
+        <div class="text-xs text-slate-300">
+          <span class="font-mono text-gold">Próximo passo:</span>
+          <span id="rw-next-step"></span>
+        </div>
+        <button id="rw-btn-ok" class="btn-gold shrink-0 rounded-lg px-5 py-2.5 text-xs">
+          Confirmar & Avançar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-lg border border-cyberglow bg-slate-950/95 px-4 py-3 font-mono text-xs text-white shadow-[0_0_20px_rgba(0,229,255,0.3)]"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. AUDIO ENGINE (Web Audio API SFX + Web Speech API pt-BR Narrator)
+     * =========================================================================
+     */
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.voiceEnabled = true;
+        this.sfxEnabled = true;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playSfx(type = 'chime') {
+        if (!this.sfxEnabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          if (type === 'chime') {
+            // Metallic cybernetic system alert
+            const freqs = [587.33, 880, 1174.66];
+            freqs.forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + i * 0.055);
+              gain.gain.setValueAtTime(0.001, now + i * 0.055);
+              gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.055 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.38);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + i * 0.055);
+              osc.stop(now + i * 0.055 + 0.4);
+            });
+          } else if (type === 'ping') {
+            // Quest tick / action complete
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.14);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === 'levelup') {
+            // Deep sub-bass + crystalline chord
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(120, now);
+            sub.frequency.exponentialRampToValueAtTime(48, now + 0.6);
+            subGain.gain.setValueAtTime(0.22, now);
+            subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+            sub.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.72);
+
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + 0.08 + i * 0.05);
+              gain.gain.setValueAtTime(0.001, now + 0.08 + i * 0.05);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + 0.12 + i * 0.05);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9 + i * 0.05);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + 0.08 + i * 0.05);
+              osc.stop(now + 0.95 + i * 0.05);
+            });
+          } else if (type === 'penalty') {
+            // Low resonant warning pulse
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.linearRampToValueAtTime(82, now + 0.45);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.52);
+          }
+        } catch (err) {
+          console.warn('AudioEngine SFX error:', err);
+        }
+      }
+
+      speak(text) {
+        if (!this.voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'pt-BR';
+          utter.rate = 1.02;
+          utter.pitch = 0.92;
+          const voices = window.speechSynthesis.getVoices();
+          const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt-br'))
+            || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+          if (ptVoice) utter.voice = ptVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn('AudioEngine TTS error:', err);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. REWARD ENGINE (Real-world Applicability & Percentile Calculations)
+     * =========================================================================
+     */
+    class RewardEngine {
+      static generateInsight(topic, category, minutes) {
+        const cleanTopic = (topic || 'Sessão de Evolução').trim();
+        const safeMins = Math.max(1, Number(minutes) || 25);
+
+        const xp = Math.round(safeMins * 5 + 20);
+        const gold = Math.round(safeMins * 1.8 + 15);
+        const attrGain = safeMins >= 45 ? 2 : 1;
+
+        // Calculate realistic percentile based on deliberate focus minutes
+        const basePercentile = Math.min(96, Math.max(61, Math.round(58 + safeMins * 0.65)));
+        const topPct = Math.max(4, 100 - basePercentile);
+
+        const library = {
+          INT: {
+            app: `Com esse foco em "${cleanTopic}", você reforçou sua capacidade de resolver problemas técnicos reais, tomar decisões arquiteturais melhores e acelerar entregas de projetos sem depender de tutoriais passivos.`,
+            next: `Aplique "${cleanTopic}" em um mini-experimento prático de 10 minutos para fixar na memória de longo prazo.`,
+          },
+          STR: {
+            app: `Investir ${safeMins} min em "${cleanTopic}" eleva sua energia basal, melhora sua oxigenação cerebral e protege sua performance cognitiva para o resto do dia.`,
+            next: `Hidrate-se agora (500ml de água) e faça 2 minutos de respiração profunda.`,
+          },
+          AGI: {
+            app: `Ao executar "${cleanTopic}" sem distrações, você treinou sua velocidade de entrega e reduziu a fricção mental — a habilidade mais valorizada em qualquer carreira moderna.`,
+            next: `Anote a próxima micro-tarefa única que destrava o maior impacto nas próximas 2 horas.`,
+          },
+          PER: {
+            app: `O tempo dedicado a "${cleanTopic}" aguça sua visão estética, análise crítica e criatividade estratégica, permitindo enxergar soluções que a maioria ignora.`,
+            next: `Registre 1 insight ou ideia que surgiu durante esta sessão para reutilizar depois.`,
+          },
+          WIS: {
+            app: `Completar "${cleanTopic}" fortalece sua disciplina composta. Pequenas vitórias consistentes em 2027 criam uma distância quase inalcançável em relação a quem depende só de motivação.`,
+            next: `Prepare o ambiente para que a missão de amanhã seja impossível de adiar.`,
+          },
+        };
+
+        const info = library[category] || library.INT;
+
+        return {
+          topic: cleanTopic,
+          category,
+          minutes: safeMins,
+          xp,
+          gold,
+          attrGain,
+          percentile: basePercentile,
+          topPct,
+          applicability: info.app,
+          nextStep: info.next,
+          voiceSummary: `Missão concluída. Você completou ${cleanTopic} por ${safeMins} minutos. Você superou cerca de ${basePercentile} por cento das pessoas hoje. Aplicabilidade real desbloqueada.`,
+        };
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. STATE MANAGER (Persistence in localStorage + RPG Logic)
+     * =========================================================================
+     */
+    const FOCUS_OPTIONS = [
+      { id: 'tech', label: 'Programação & Tech', cat: 'INT', quest: 'Estudo técnico / código focado' },
+      { id: 'health', label: 'Saúde & Shape', cat: 'STR', quest: 'Treino físico ou mobilidade' },
+      { id: 'finance', label: 'Finanças & Carreira', cat: 'WIS', quest: 'Planejamento financeiro / carreira' },
+      { id: 'languages', label: 'Idiomas', cat: 'WIS', quest: 'Prática ativa de idioma (fala/escuta)' },
+      { id: 'exams', label: 'Estudos / Concursos', cat: 'INT', quest: 'Resolução de exercícios / revisão' },
+      { id: 'design', label: 'Design & Criatividade', cat: 'PER', quest: 'Estudo de referências / criação visual' },
+    ];
+
+    class StateManager {
+      constructor() {
+        this.key = 'the_system_2027_state_v1';
+        this.state = this.load();
+      }
+
+      defaultState() {
+        return {
+          calibrated: false,
+          player: {
+            name: 'Jogador',
+            title: 'Despertar Inicial',
+            goal2027: 'Evoluir consistentemente em 2027',
+            focuses: ['tech', 'health'],
+            dailyMinutes: 60,
+            rigor: 'Moderado',
+            level: 1,
+            xp: 0,
+            gold: 50,
+            streak: 1,
+            penaltyActive: false,
+            attrs: { INT: 10, STR: 10, AGI: 10, PER: 10, WIS: 10 },
+          },
+          quests: [],
+          shop: [
+            { id: 's1', name: '30 min de jogo sem culpa', desc: 'Descanso tático liberado pelo Sistema', cost: 80 },
+            { id: 's2', name: 'Pedir lanche favorito', desc: 'Recompensa de fim de semana', cost: 180 },
+            { id: 's3', name: 'Comprar um livro técnico', desc: 'Buff permanente de Inteligência', cost: 300 },
+          ],
+          logs: [],
+        };
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.key);
+          if (!raw) return this.defaultState();
+          return Object.assign(this.defaultState(), JSON.parse(raw));
+        } catch {
+          return this.defaultState();
+        }
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.key, JSON.stringify(this.state));
+        } catch (err) {
+          console.warn('Erro ao salvar no localStorage:', err);
+        }
+      }
+
+      getXpForNextLevel(level) {
+        return Math.round(100 + (level - 1) * 65);
+      }
+
+      getRank(level) {
+        if (level >= 25) return 'S';
+        if (level >= 18) return 'A';
+        if (level >= 12) return 'B';
+        if (level >= 7) return 'C';
+        if (level >= 3) return 'D';
+        return 'E';
+      }
+
+      calibrate({ name, title, focuses, goal2027, dailyMinutes, rigor }) {
+        this.state.calibrated = true;
+        this.state.player.name = name;
+        this.state.player.title = title;
+        this.state.player.focuses = focuses.length ? focuses : ['tech'];
+        this.state.player.goal2027 = goal2027;
+        this.state.player.dailyMinutes = Number(dailyMinutes) || 60;
+        this.state.player.rigor = rigor || 'Moderado';
+
+        // Seed tailored daily quests
+        const perQuest = Math.max(15, Math.round(this.state.player.dailyMinutes / Math.max(2, this.state.player.focuses.length)));
+        const generated = this.state.player.focuses.map((fid, idx) => {
+          const opt = FOCUS_OPTIONS.find((f) => f.id === fid) || FOCUS_OPTIONS[0];
+          return {
+            id: `q_init_${idx}_${Date.now()}`,
+            title: `${opt.quest} (${perQuest} min)`,
+            category: opt.cat,
+            minutes: perQuest,
+            done: false,
+          };
+        });
+
+        generated.push({
+          id: `q_agi_${Date.now()}`,
+          title: 'Revisar prioridades e executar 1 sprint rápido (15 min)',
+          category: 'AGI',
+          minutes: 15,
+          done: false,
+        });
+
+        this.state.quests = generated;
+        this.save();
+      }
+
+      applyReward(insight) {
+        const p = this.state.player;
+        const oldLevel = p.level;
+        const oldRank = this.getRank(oldLevel);
+
+        p.xp += insight.xp;
+        p.gold += insight.gold;
+        p.attrs[insight.category] = (p.attrs[insight.category] || 10) + insight.attrGain;
+
+        let leveledUp = false;
+        while (p.xp >= this.getXpForNextLevel(p.level)) {
+          p.xp -= this.getXpForNextLevel(p.level);
+          p.level += 1;
+          leveledUp = true;
+        }
+
+        const newRank = this.getRank(p.level);
+        const rankUp = newRank !== oldRank;
+
+        this.state.logs.unshift({
+          id: `log_${Date.now()}`,
+          timestamp: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+          category: insight.category,
+          topic: insight.topic,
+          minutes: insight.minutes,
+          xp: insight.xp,
+          gold: insight.gold,
+        });
+
+        this.save();
+        return { leveledUp, rankUp, newLevel: p.level, newRank };
+      }
+
+      getUnlockedTitles() {
+        const logsCount = this.state.logs.length;
+        const p = this.state.player;
+        return [
+          { name: 'Despertar Inicial', desc: 'Calibrou o Sistema 2027 pela primeira vez.', unlocked: this.state.calibrated },
+          { name: 'Foco Inabalável', desc: 'Complete 3 sessões de missão registradas.', unlocked: logsCount >= 3 },
+          { name: 'Arquiteto de 2027', desc: 'Alcance o Nível 3 (Rank D).', unlocked: p.level >= 3 },
+          { name: 'Mente de Aço', desc: 'Atinja 15 pontos em INT ou WIS.', unlocked: p.attrs.INT >= 15 || p.attrs.WIS >= 15 },
+        ];
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI RENDERER & APP CONTROLLER
+     * =========================================================================
+     */
+    const audio = new AudioEngine();
+    const store = new StateManager();
+
+    let timerInterval = null;
+    let timerRemaining = 1500;
+    let timerTotal = 1500;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function renderRadarChart() {
+      const svg = document.getElementById('radar-chart');
+      const attrs = store.state.player.attrs;
+      const keys = ['INT', 'STR', 'AGI', 'PER', 'WIS'];
+      const cx = 130, cy = 120, maxR = 82;
+      const maxVal = Math.max(25, ...keys.map((k) => attrs[k] || 10));
+
+      const point = (angleIdx, radius) => {
+        const angle = (Math.PI * 2 * angleIdx) / 5 - Math.PI / 2;
+        return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+      };
+
+      let html = '';
+      // Concentric web rings
+      [0.25, 0.5, 0.75, 1].forEach((lvl) => {
+        const pts = keys.map((_, i) => point(i, maxR * lvl).join(',')).join(' ');
+        html += `<polygon points="${pts}" fill="none" stroke="rgba(0,229,255,0.18)" stroke-width="1" />`;
+      });
+
+      // Axis lines & labels
+      keys.forEach((k, i) => {
+        const [x, y] = point(i, maxR);
+        const [lx, ly] = point(i, maxR + 20);
+        html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(0,229,255,0.2)" stroke-width="1" />`;
+        html += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="#00E5FF" font-family="JetBrains Mono" font-size="11" font-weight="700">${k}</text>`;
+      });
+
+      // Player polygon
+      const dataPts = keys.map((k, i) => point(i, (Math.min(attrs[k] || 10, maxVal) / maxVal) * maxR).join(',')).join(' ');
+      html += `<polygon points="${dataPts}" fill="rgba(77,141,247,0.32)" stroke="#00E5FF" stroke-width="2" />`;
+      keys.forEach((k, i) => {
+        const [px, py] = point(i, (Math.min(attrs[k] || 10, maxVal) / maxVal) * maxR);
+        html += `<circle cx="${px}" cy="${py}" r="3.5" fill="#FFD166" />`;
+      });
+
+      svg.innerHTML = html;
+
+      // Attribute pills
+      const pills = document.getElementById('attr-pills');
+      pills.innerHTML = keys.map((k) => `
+        <div class="rounded border border-cyberglow/25 bg-slate-950/70 py-1.5">
+          <div class="text-[10px] text-slate-400">${k}</div>
+          <div class="font-bold text-white">${attrs[k] || 10}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDashboard() {
+      const p = store.state.player;
+      const nextXp = store.getXpForNextLevel(p.level);
+      const pct = Math.min(100, Math.round((p.xp / nextXp) * 100));
+
+      document.getElementById('status-name').textContent = p.name;
+      document.getElementById('status-title').textContent = p.title;
+      document.getElementById('status-goal').textContent = p.goal2027;
+      document.getElementById('status-rank').textContent = store.getRank(p.level);
+      document.getElementById('status-level').textContent = p.level;
+      document.getElementById('status-xp').textContent = p.xp;
+      document.getElementById('status-xp-next').textContent = nextXp;
+      document.getElementById('status-xp-bar').style.width = `${pct}%`;
+      document.getElementById('status-gold').textContent = p.gold;
+      document.getElementById('status-streak').textContent = `${p.streak}d`;
+      document.getElementById('status-rigor').textContent = p.rigor === 'Hardcore' ? 'HARD' : 'MOD';
+      document.getElementById('shop-gold-balance').textContent = p.gold;
+
+      // Penalty Banner
+      const banner = document.getElementById('penalty-banner');
+      if (p.penaltyActive) banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
+
+      renderRadarChart();
+      renderQuests();
+      renderShop();
+      renderLogAndTitles();
+    }
+
+    function renderQuests() {
+      const list = document.getElementById('daily-quests-list');
+      const quests = store.state.quests;
+      const doneCount = quests.filter((q) => q.done).length;
+      const pct = quests.length ? Math.round((doneCount / quests.length) * 100) : 0;
+
+      document.getElementById('quests-progress-text').textContent = `${doneCount} / ${quests.length} concluídas`;
+      document.getElementById('quests-progress-bar').style.width = `${pct}%`;
+
+      if (!quests.length) {
+        list.innerHTML = `<div class="rounded-lg border border-slate-800 p-6 text-center text-sm text-slate-400">Nenhuma missão cadastrada. Adicione uma abaixo!</div>`;
+        return;
+      }
+
+      list.innerHTML = quests.map((q) => `
+        <div class="flex items-center justify-between gap-3 rounded-lg border ${q.done ? 'border-emerald/40 bg-emerald/10' : 'border-cyberglow/20 bg-slate-950/60'} p-3 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <button data-action="toggle-quest" data-id="${q.id}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded border ${q.done ? 'border-emerald bg-emerald text-abyss font-bold' : 'border-cyberglow/60 hover:bg-cyberglow/20'}">
+              ${q.done ? '✓' : ''}
+            </button>
+            <div class="min-w-0">
+              <div class="truncate text-sm font-medium ${q.done ? 'line-through text-slate-400' : 'text-white'}">${q.title}</div>
+              <div class="font-mono text-[10px] text-slate-400">
+                <span class="text-cyberglow">${q.category}</span> • ${q.minutes} min • +${Math.round(q.minutes * 5 + 20)} XP
+              </div>
+            </div>
+          </div>
+          <button data-action="delete-quest" data-id="${q.id}" class="shrink-0 rounded px-2 py-1 font-mono text-xs text-slate-500 hover:bg-penalty/20 hover:text-penalty" title="Remover">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderShop() {
+      const grid = document.getElementById('shop-items-grid');
+      const gold = store.state.player.gold;
+
+      grid.innerHTML = store.state.shop.map((item) => {
+        const canBuy = gold >= item.cost;
+        return `
+          <div class="flex flex-col justify-between rounded-lg border border-gold/25 bg-slate-950/60 p-4">
+            <div>
+              <div class="font-display-hud text-lg font-bold text-white">${item.name}</div>
+              <p class="mt-1 text-xs text-slate-400">${item.desc || 'Recompensa personalizada.'}</p>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <span class="font-mono text-sm font-bold text-gold tabular-nums">${item.cost} Ouro</span>
+              <button data-action="buy-reward" data-id="${item.id}" class="rounded-lg px-3 py-1.5 font-display-hud text-xs font-bold ${canBuy ? 'btn-gold' : 'border border-slate-700 bg-slate-900 text-slate-500 cursor-not-allowed'}" ${canBuy ? '' : 'disabled'}>
+                Resgatar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogAndTitles() {
+      // Titles
+      const titlesGrid = document.getElementById('titles-grid');
+      titlesGrid.innerHTML = store.getUnlockedTitles().map((t) => `
+        <div class="rounded-lg border ${t.unlocked ? 'border-gold/50 bg-gold/10' : 'border-slate-800 bg-slate-950/50 opacity-60'} p-3">
+          <div class="font-display-hud text-base font-bold ${t.unlocked ? 'text-gold' : 'text-slate-400'}">${t.unlocked ? '★ ' : '🔒 '}${t.name}</div>
+          <div class="mt-1 text-xs text-slate-300">${t.desc}</div>
+        </div>
+      `).join('');
+
+      // Session Log
+      const filter = document.getElementById('log-filter').value;
+      const body = document.getElementById('session-log-body');
+      const rows = store.state.logs.filter((l) => filter === 'ALL' || l.category === filter);
+
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-sm text-slate-500">Nenhuma sessão registrada ainda. Complete uma missão!</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((l) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="py-2.5 pr-4 font-mono text-xs text-slate-400">${l.timestamp}</td>
+          <td class="py-2.5 pr-4 font-mono text-xs text-cyberglow">${l.category}</td>
+          <td class="py-2.5 pr-4 text-slate-100">${l.topic}</td>
+          <td class="py-2.5 pr-4 font-mono text-xs text-slate-300">${l.minutes}m</td>
+          <td class="py-2.5 text-right font-mono text-xs text-emerald">+${l.xp} XP / <span class="text-gold">+${l.gold}g</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function openRewardModal(insight, progression) {
+      document.getElementById('rw-title').textContent = progression.leveledUp
+        ? `SUBIU DE NÍVEL! (LVL ${progression.newLevel}${progression.rankUp ? ` • RANK ${progression.newRank}` : ''})`
+        : insight.topic;
+
+      document.getElementById('rw-xp').textContent = `+${insight.xp}`;
+      document.getElementById('rw-attr').textContent = `+${insight.attrGain} ${insight.category}`;
+      document.getElementById('rw-gold').textContent = `+${insight.gold}`;
+      document.getElementById('rw-applicability').textContent = insight.applicability;
+      document.getElementById('rw-percentile-badge').textContent = `TOP ${insight.topPct}%`;
+      document.getElementById('rw-percentile-text').textContent = `Você superou cerca de ${insight.percentile}% das pessoas que apenas consomem conteúdo passivo hoje.`;
+      document.getElementById('rw-next-step').textContent = insight.nextStep;
+
+      const modal = document.getElementById('reward-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      audio.playSfx(progression.leveledUp ? 'levelup' : 'chime');
+      audio.speak(
+        progression.leveledUp
+          ? `Parabéns, Jogador! Você subiu para o nível ${progression.newLevel}. ${insight.voiceSummary}`
+          : insight.voiceSummary
+      );
+    }
+
+    function closeRewardModal() {
+      const modal = document.getElementById('reward-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Onboarding Wizard Logic
+    let obStep = 1;
+    let obSelectedFocus = ['tech', 'health'];
+    let obSelectedTime = 60;
+    let obSelectedRigor = 'Moderado';
+
+    function renderOnboardingPills() {
+      const container = document.getElementById('ob-focus-pills');
+      container.innerHTML = FOCUS_OPTIONS.map((opt) => {
+        const active = obSelectedFocus.includes(opt.id);
+        return `
+          <button type="button" data-focus="${opt.id}" class="rounded-full border px-4 py-2 text-xs font-medium transition ${active ? 'border-cyberglow bg-cyberglow/25 text-white' : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-cyberglow/50'}">
+            ${opt.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateObStep() {
+      document.getElementById('ob-step-num').textContent = obStep;
+      [1, 2, 3].forEach((s) => {
+        document.getElementById(`ob-step-${s}`).classList.toggle('hidden', s !== obStep);
+      });
+      document.getElementById('ob-btn-prev').classList.toggle('invisible', obStep === 1);
+      document.getElementById('ob-btn-next').classList.toggle('hidden', obStep === 3);
+      document.getElementById('ob-btn-submit').classList.toggle('hidden', obStep !== 3);
+    }
+
+    function openOnboarding(allowCancel = false) {
+      obStep = 1;
+      const p = store.state.player;
+      document.getElementById('ob-name').value = store.state.calibrated ? p.name : '';
+      document.getElementById('ob-title').value = p.title || 'Desenvolvedor em Construção';
+      document.getElementById('ob-goal').value = store.state.calibrated ? p.goal2027 : '';
+      obSelectedFocus = [...(p.focuses || ['tech'])];
+      obSelectedTime = p.dailyMinutes || 60;
+      obSelectedRigor = p.rigor || 'Moderado';
+      document.getElementById('ob-btn-cancel').classList.toggle('hidden', !allowCancel);
+      renderOnboardingPills();
+      updateObStep();
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+      audio.playSfx('chime');
+    }
+
+    // Timer helpers
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function completeTimerSession() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const category = document.getElementById('timer-category').value;
+      const topic = document.getElementById('timer-topic').value || 'Sessão de Foco Profundo';
+      const minutes = Math.max(1, Math.round(timerTotal / 60));
+
+      const insight = RewardEngine.generateInsight(topic, category, minutes);
+      const progression = store.applyReward(insight);
+      renderDashboard();
+      openRewardModal(insight, progression);
+
+      timerTotal = Number(document.getElementById('timer-duration').value);
+      timerRemaining = timerTotal;
+      document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+      document.getElementById('timer-status').textContent = 'Sessão Concluída';
+      document.getElementById('btn-timer-start').disabled = false;
+      document.getElementById('btn-timer-pause').disabled = true;
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      // Onboarding events
+      document.getElementById('ob-focus-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-focus]');
+        if (!btn) return;
+        const id = btn.dataset.focus;
+        if (obSelectedFocus.includes(id)) {
+          if (obSelectedFocus.length > 1) obSelectedFocus = obSelectedFocus.filter((x) => x !== id);
+        } else {
+          obSelectedFocus.push(id);
+        }
+        renderOnboardingPills();
+      });
+
+      document.querySelectorAll('.ob-time-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          obSelectedTime = Number(btn.dataset.time);
+          document.querySelectorAll('.ob-time-btn').forEach((b) => {
+            b.className = 'ob-time-btn rounded-lg border border-slate-700 bg-slate-950 py-3 font-mono text-sm text-slate-300 transition';
+          });
+          btn.className = 'ob-time-btn rounded-lg border border-cyberglow bg-cyberglow/20 py-3 font-mono text-sm font-bold text-white transition';
+        });
+      });
+
+      document.querySelectorAll('.ob-rigor-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          obSelectedRigor = btn.dataset.rigor;
+          document.querySelectorAll('.ob-rigor-btn').forEach((b) => {
+            b.className = 'ob-rigor-btn rounded-lg border border-slate-700 bg-slate-950 p-3 text-left transition';
+          });
+          btn.className = 'ob-rigor-btn rounded-lg border border-cyberglow bg-cyberglow/20 p-3 text-left transition';
+        });
+      });
+
+      document.getElementById('ob-btn-next').addEventListener('click', () => {
+        if (obStep === 1 && !document.getElementById('ob-name').value.trim()) {
+          showToast('Informe seu Nome de Jogador.');
+          return;
+        }
+        if (obStep < 3) {
+          obStep++;
+          updateObStep();
+          audio.playSfx('ping');
+        }
+      });
+
+      document.getElementById('ob-btn-prev').addEventListener('click', () => {
+        if (obStep > 1) {
+          obStep--;
+          updateObStep();
+        }
+      });
+
+      document.getElementById('ob-btn-cancel').addEventListener('click', () => {
+        document.getElementById('onboarding-modal').classList.add('hidden');
+      });
+
+      document.getElementById('onboarding-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ob-name').value.trim() || 'Jogador';
+        const title = document.getElementById('ob-title').value.trim() || 'Despertar Inicial';
+        const goal2027 = document.getElementById('ob-goal').value.trim() || 'Evoluir todos os dias em 2027';
+
+        store.calibrate({
+          name,
+          title,
+          focuses: obSelectedFocus,
+          goal2027,
+          dailyMinutes: obSelectedTime,
+          rigor: obSelectedRigor,
+        });
+
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        document.getElementById('main-dashboard').classList.remove('hidden');
+        renderDashboard();
+        audio.playSfx('levelup');
+        audio.speak(`Sistema calibrado. Bem-vindo, Jogador ${name}. Suas metas de 2027 foram registradas.`);
+      });
+
+      // Header audio & edit controls
+      document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+        audio.voiceEnabled = !audio.voiceEnabled;
+        document.getElementById('voice-dot').className = `h-2 w-2 rounded-full ${audio.voiceEnabled ? 'bg-emerald' : 'bg-slate-500'}`;
+        showToast(`Voz do Sistema: ${audio.voiceEnabled ? 'ATIVADA' : 'DESATIVADA'}`);
+      });
+
+      document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+        audio.sfxEnabled = !audio.sfxEnabled;
+        document.getElementById('sfx-dot').className = `h-2 w-2 rounded-full ${audio.sfxEnabled ? 'bg-emerald' : 'bg-slate-500'}`;
+        showToast(`Efeitos Sonoros: ${audio.sfxEnabled ? 'ATIVADOS' : 'DESATIVADOS'}`);
+      });
+
+      document.getElementById('btn-test-voice').addEventListener('click', () => {
+        audio.playSfx('chime');
+        audio.speak('Sistema online. Todos os protocolos de 2027 estão operando normalmente.');
+      });
+
+      document.getElementById('btn-edit-plan').addEventListener('click', () => openOnboarding(true));
+
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.className = 'tab-btn rounded-lg border border-slate-700 bg-slate-900/60 px-4 py-2 font-display-hud text-sm font-bold text-slate-300 transition hover:border-cyberglow/60';
+          });
+          btn.className = 'tab-btn rounded-lg border border-cyberglow bg-cyberglow/20 px-4 py-2 font-display-hud text-sm font-bold text-white transition';
+          document.querySelectorAll('.tab-section').forEach((sec) => sec.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+          audio.playSfx('ping');
+        });
+      });
+
+      // Quest list actions
+      document.getElementById('daily-quests-list').addEventListener('click', (e) => {
+        const toggle = e.target.closest('[data-action="toggle-quest"]');
+        const del = e.target.closest('[data-action="delete-quest"]');
+        if (toggle) {
+          const q = store.state.quests.find((item) => item.id === toggle.dataset.id);
+          if (!q) return;
+          if (!q.done) {
+            q.done = true;
+            const insight = RewardEngine.generateInsight(q.title, q.category, q.minutes);
+            const prog = store.applyReward(insight);
+            renderDashboard();
+            openRewardModal(insight, prog);
+          } else {
+            q.done = false;
+            store.save();
+            renderQuests();
+          }
+        } else if (del) {
+          store.state.quests = store.state.quests.filter((item) => item.id !== del.dataset.id);
+          store.save();
+          renderQuests();
+          audio.playSfx('ping');
+        }
+      });
+
+      document.getElementById('form-add-quest').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-quest-title').value.trim();
+        const category = document.getElementById('new-quest-cat').value;
+        const minutes = Number(document.getElementById('new-quest-mins').value) || 25;
+        if (!title) return;
+        store.state.quests.push({ id: `q_${Date.now()}`, title, category, minutes, done: false });
+        store.save();
+        e.target.reset();
+        renderQuests();
+        audio.playSfx('ping');
+        showToast('Missão diária adicionada.');
+      });
+
+      document.getElementById('btn-reset-quests').addEventListener('click', () => {
+        store.state.quests.forEach((q) => (q.done = false));
+        store.save();
+        renderQuests();
+        showToast('Protocolo diário resetado.');
+      });
+
+      // Penalty controls
+      document.getElementById('btn-toggle-penalty-demo').addEventListener('click', () => {
+        store.state.player.penaltyActive = !store.state.player.penaltyActive;
+        store.save();
+        renderDashboard();
+        if (store.state.player.penaltyActive) {
+          audio.playSfx('penalty');
+          audio.speak('Alerta! Zona de Penalidade ativada. Complete a recuperação para proteger sua sequência.');
+        }
+      });
+
+      document.getElementById('btn-recover-penalty').addEventListener('click', () => {
+        store.state.player.penaltyActive = false;
+        const insight = RewardEngine.generateInsight('Recuperação de Sequência', 'WIS', 5);
+        const prog = store.applyReward(insight);
+        renderDashboard();
+        openRewardModal(insight, prog);
+      });
+
+      // Timer controls
+      document.getElementById('timer-duration').addEventListener('change', (e) => {
+        if (timerInterval) return;
+        timerTotal = Number(e.target.value);
+        timerRemaining = timerTotal;
+        document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+      });
+
+      document.getElementById('btn-timer-start').addEventListener('click', () => {
+        if (timerInterval) return;
+        if (timerRemaining <= 0) {
+          timerTotal = Number(document.getElementById('timer-duration').value);
+          timerRemaining = timerTotal;
+        }
+        document.getElementById('timer-status').textContent = 'Em Execução...';
+        document.getElementById('btn-timer-start').disabled = true;
+        document.getElementById('btn-timer-pause').disabled = false;
+        audio.playSfx('chime');
+
+        timerInterval = setInterval(() => {
+          timerRemaining -= 1;
+          document.getElementById('timer-display').textContent = formatTime(Math.max(0, timerRemaining));
+          if (timerRemaining <= 0) completeTimerSession();
+        }, 1000);
+      });
+
+      document.getElementById('btn-timer-pause').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timer-status').textContent = 'Pausado';
+        document.getElementById('btn-timer-start').disabled = false;
+        document.getElementById('btn-timer-pause').disabled = true;
+      });
+
+      document.getElementById('btn-timer-complete').addEventListener('click', completeTimerSession);
+
+      // Shop actions
+      document.getElementById('shop-items-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="buy-reward"]');
+        if (!btn) return;
+        const item = store.state.shop.find((s) => s.id === btn.dataset.id);
+        if (!item || store.state.player.gold < item.cost) return;
+        store.state.player.gold -= item.cost;
+        store.save();
+        renderDashboard();
+        audio.playSfx('levelup');
+        audio.speak(`Recompensa resgatada: ${item.name}. Aproveite!`);
+        showToast(`Resgatado: ${item.name}`);
+      });
+
+      document.getElementById('form-add-reward').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-reward-name').value.trim();
+        const desc = document.getElementById('new-reward-desc').value.trim();
+        const cost = Number(document.getElementById('new-reward-cost').value) || 100;
+        if (!name) return;
+        store.state.shop.push({ id: `s_${Date.now()}`, name, desc, cost });
+        store.save();
+        e.target.reset();
+        renderShop();
+        showToast('Nova recompensa adicionada à loja!');
+      });
+
+      // Log filter
+      document.getElementById('log-filter').addEventListener('change', renderLogAndTitles);
+
+      // Reward modal close
+      document.getElementById('rw-btn-ok').addEventListener('click', closeRewardModal);
+      document.getElementById('rw-close-x').addEventListener('click', closeRewardModal);
+
+      // Initial Boot
+      if (!store.state.calibrated) {
+        openOnboarding(false);
+      } else {
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        document.getElementById('main-dashboard').classList.remove('hidden');
+        renderDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
