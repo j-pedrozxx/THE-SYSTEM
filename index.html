@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE SYSTEM 2027 v2 // HUD de Maestria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/system.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="hud-header">
+    <div class="brand">
+      <span class="brand-badge">SYS//2027 v2</span>
+      <div>
+        <h1>THE SYSTEM</h1>
+        <p class="brand-sub">DISCIPLINE, EQUIPMENT &amp; REAL-LIFE MASTERY HUD</p>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <button id="btn-voice-toggle" class="hud-btn active" type="button">Voz: ON</button>
+      <button id="btn-daily-report" class="hud-btn primary" type="button">Relatório do Dia (Voz)</button>
+      <label class="vol-wrap" for="sfx-volume">
+        <span>SFX</span>
+        <input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.55" />
+      </label>
+      <button id="btn-open-wizard" class="hud-btn accent" type="button">Calibrar 2027</button>
+      <button id="btn-reset-data" class="hud-btn danger" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="hud-grid">
+    <!-- Status Window -->
+    <section class="panel hud-panel" id="status-panel">
+      <div class="panel-head">
+        <h2>Janela de Status</h2>
+        <span class="rank-pill" id="player-rank">RANK E</span>
+      </div>
+
+      <div class="identity-row">
+        <div>
+          <div class="player-name" id="player-name">Jogador</div>
+          <div class="player-title" id="player-title">Desenvolvedor em Construção</div>
+          <div class="player-goal" id="player-goal-2027">Meta 2027: Consolidar portfólio e carreira</div>
+          <div class="lock-status" id="lock-status"></div>
+        </div>
+        <div class="level-box">
+          <span class="label">LV</span>
+          <span class="val" id="player-level">1</span>
+        </div>
+      </div>
+
+      <div class="xp-block">
+        <div class="xp-meta">
+          <span id="xp-text">0 / 250 XP</span>
+          <span id="streak-text">Streak: 3d</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="xp-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="stats-layout">
+        <svg id="radar-chart" viewBox="0 0 260 240" class="radar-svg" aria-label="Gráfico de atributos"></svg>
+        <div class="stat-list" id="stat-list"></div>
+      </div>
+
+      <div class="titles-block">
+        <h3>Títulos Desbloqueados</h3>
+        <div class="chips" id="titles-list"></div>
+      </div>
+    </section>
+
+    <!-- Quest Engine & Alerts -->
+    <section class="panel hud-panel" id="quest-panel">
+      <div class="panel-head">
+        <h2>Motor de Missões &amp; Alertas</h2>
+        <span class="gold-pill" id="player-gold">120 G</span>
+      </div>
+
+      <div id="late-alert-banner" class="alert-banner hidden">
+        <div>
+          <strong>AVISO DE ATRASO NAS METAS</strong>
+          <p id="late-alert-text">Você ainda possui missões pendentes hoje. Conclua antes do fim do dia para evitar perda de moedas, XP ou rebaixamento de patente.</p>
+        </div>
+        <button id="btn-apply-penalty" class="hud-btn danger" type="button">Aplicar Punição (Demo)</button>
+      </div>
+
+      <div id="penalty-banner" class="penalty-banner hidden">
+        <div>
+          <strong>ZONA DE PUNIÇÃO ATIVADA</strong>
+          <p id="penalty-detail">Penalidade aplicada por quebra de meta. Use um escudo de proteção ou execute a recuperação.</p>
+        </div>
+        <button id="btn-recover-penalty" class="hud-btn danger" type="button">Recuperar Streak</button>
+      </div>
+
+      <form id="custom-mission-form" class="mission-form">
+        <div class="form-row">
+          <label>
+            Domínio
+            <select id="mission-domain">
+              <option value="dev">Desenvolvimento &amp; Arquitetura</option>
+              <option value="design">UI/UX &amp; Direção de Arte</option>
+              <option value="data">Banco de Dados &amp; SQL</option>
+              <option value="fitness">Saúde &amp; Condicionamento</option>
+              <option value="study">Leitura &amp; Estratégia</option>
+            </select>
+          </label>
+          <label>
+            Duração (min)
+            <input id="mission-duration" type="number" min="5" max="240" value="30" required />
+          </label>
+        </div>
+        <label>
+          Tópico / Conteúdo Específico
+          <input id="mission-topic" type="text" placeholder="Ex: SQL Joins, CSS Grid HUD, PHP PDO..." value="SQL Joins & Indexação" required />
+        </label>
+        <div class="timer-controls">
+          <div class="timer-display" id="timer-display">30:00</div>
+          <button id="btn-start-timer" class="hud-btn primary" type="button">Iniciar Missão</button>
+          <button id="btn-demo-complete" class="hud-btn accent" type="button">Concluir (Demo 5s)</button>
+        </div>
+      </form>
+
+      <div class="daily-quests-wrap">
+        <div class="subhead">
+          <h3>Missões Diárias</h3>
+          <div style="display:flex;gap:0.75rem;">
+            <button id="btn-check-late" class="link-btn" type="button">Verificar atraso</button>
+            <button id="btn-next-day" class="link-btn" type="button">Simular próximo dia</button>
+          </div>
+        </div>
+        <ul class="quest-list" id="daily-quest-list"></ul>
+      </div>
+    </section>
+
+    <!-- Extra Activities (Selector-based, no free typing needed) -->
+    <section class="panel hud-panel span-2" id="extra-panel">
+      <div class="panel-head">
+        <h2>Atividade Extra do Dia (Fora do Planejado)</h2>
+        <span class="badge-emerald">CONTROLE POR SELETOR</span>
+      </div>
+      <form id="extra-activity-form" class="extra-grid">
+        <label>
+          Categoria
+          <select id="extra-category">
+            <option value="instrumento">Tocar Instrumento</option>
+            <option value="desenho">Aprender / Praticar Desenho</option>
+            <option value="cubo">Resolver Cubo Mágico</option>
+            <option value="corrida">Corrida / Caminhada</option>
+            <option value="leitura">Leitura de Livro</option>
+            <option value="idioma">Prática de Idioma</option>
+          </select>
+        </label>
+        <label>
+          Nível / Medida
+          <select id="extra-measure"></select>
+        </label>
+        <label>
+          Tempo / Duração
+          <select id="extra-time">
+            <option value="10">10 min</option>
+            <option value="20">20 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </label>
+        <div class="extra-action">
+          <button type="submit" class="hud-btn primary" style="width:100%">Registrar Extra (+XP)</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Equipment, Shop & History -->
+    <section class="panel hud-panel span-2" id="shop-log-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="equip" type="button">Equipamentos &amp; Bônus</button>
+        <button class="tab-btn" data-tab="shop" type="button">Loja de Recompensas Reais</button>
+        <button class="tab-btn" data-tab="log" type="button">Registro de Sessões (Log)</button>
+      </div>
+
+      <div id="tab-equip" class="tab-content active">
+        <div class="shop-grid" id="equip-grid"></div>
+      </div>
+      <div id="tab-shop" class="tab-content">
+        <div class="shop-grid" id="shop-grid"></div>
+      </div>
+      <div id="tab-log" class="tab-content">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Tópico / Extra</th>
+                <th>Domínio</th>
+                <th>Tempo</th>
+                <th>XP</th>
+                <th>Percentil</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reward & Real-World Insight Modal -->
+  <div id="reward-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card hud-panel">
+      <div class="panel-head">
+        <h2>MISSÃO CONCLUÍDA // INSIGHT REAL</h2>
+        <button id="btn-close-reward" class="hud-btn" type="button">Fechar</button>
+      </div>
+      <div id="reward-body" class="reward-body"></div>
+      <div class="modal-actions">
+        <button id="btn-chain-quest" class="hud-btn primary" type="button">Encadear Próxima Micro-Missão</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calibration Wizard Modal (Despertar 2027 - 30-day lock) -->
+  <div id="wizard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card hud-panel">
+      <div class="panel-head">
+        <h2>DESPERTAR 2027 — CALIBRAÇÃO (TRAVA DE 30 DIAS)</h2>
+        <button id="btn-close-wizard" class="hud-btn" type="button">✕</button>
+      </div>
+      <p class="wizard-note">Você tem controle total agora na primeira edição. Depois de salvar, só poderá alterar após <strong>30 dias seguidos</strong> alcançando suas metas.</p>
+      <form id="wizard-form" class="wizard-form">
+        <label>
+          1. Como o Sistema deve te chamar?
+          <input id="wiz-name" type="text" required />
+        </label>
+        <label>
+          2. Qual é o seu título/foco atual?
+          <input id="wiz-title" type="text" required />
+        </label>
+        <label>
+          3. O que você quer conquistar de mais importante em 2027?
+          <textarea id="wiz-goal" rows="2" required></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            4. Domínio principal de maestria
+            <select id="wiz-domain">
+              <option value="dev">Desenvolvimento &amp; Arquitetura</option>
+              <option value="design">UI/UX &amp; Direção de Arte</option>
+              <option value="data">Banco de Dados &amp; SQL</option>
+              <option value="fitness">Saúde &amp; Condicionamento</option>
+              <option value="study">Leitura &amp; Estratégia</option>
+            </select>
+          </label>
+          <label>
+            5. Meta diária de foco (min)
+            <input id="wiz-daily-min" type="number" min="15" max="480" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="hud-btn primary">Salvar &amp; Travar por 30 Dias</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/audioEngine.js"></script>
+  <script src="js/rewardEngine.js"></script>
+  <script src="js/stateManager.js"></script>
+  <script src="js/uiRenderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
